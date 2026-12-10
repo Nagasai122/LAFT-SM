@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it as below.
+title: "LAFT-SM: Lightweight Attentive FastText with Structural Markers"
+abstract: >-
+  Code, configuration and reference results of the paper "LAFT-SM: Beyond Lexical Memorisation: Family-Agnostic
+  Structural Markers for Zero-Day SQL Injection Detection at Sub-Millisecond CPU Latency".
+type: software
+version: 1.0.0
+license: MIT
+repository-code: https://github.com/Nagasai122/LAFT-SM
+authors:
+  - family-names: Dasari
+    given-names: Naga Sai
+    orcid: https://orcid.org/0009-0007-1068-7044
+  - family-names: Badii
+    given-names: Atta
+    orcid: https://orcid.org/0000-0002-5130-152X

@@ -1,0 +1,43 @@
+# Terms of the ledger keys of P08b, P14b, P15b, P16cf, P17 and P18b (tools/p23_ledger_new.py), added 2026-12-08. NAMES.yaml is not changed.
+cells:
+  attn_m_aug_drop15: "LAFT-SM, dropout 0.15 (P08b)"
+  attn_m_aug_drop45: "LAFT-SM, dropout 0.45 (P08b)"
+  attn_m_aug_hid96: "LAFT-SM, hidden widths 96/48 (P08b)"
+  attn_m_aug_hid192: "LAFT-SM, hidden widths 192/96 (P08b)"
+protocols:
+  Stream: "eight-window continual-learning stream, Union-based withheld from the checkpoint (P17)"
+metrics:
+  DR-difference: "within-seed difference in DR from the reference: the chosen configuration (P08b) or the fast path (P14b)"
+  DR-before: "DR on the attacked payloads before the attack (P15b)"
+  DR-after: "share of the attacked payloads detected before the attack and not successfully evaded (P15b)"
+  evasion-rate: "share of the payloads detected before the attack whose final probability is below 0.5 (P15b)"
+  success-rate: "as evasion-rate, and the final payload parses (P15b)"
+  acceptance-malicious: "share of SQLi inputs that the domain gate accepts (P16cf)"
+  acceptance-benign: "share of benign inputs that the domain gate accepts (P16cf)"
+  forgetting: "DR on a window when first scored minus DR on it after the last update (P17)"
+  malicious-centroid-distance: "mean distance of malicious test rows to their centroid (P18b)"
+  benign-centroid-distance: "mean distance of benign test rows to their centroid (P18b)"
+  silhouette: "silhouette score over the families, benign as one (P18b)"
+  Davies-Bouldin: "Davies-Bouldin index over the families, benign as one (P18b)"
+  10-NN-share: "share of the ten nearest neighbours in the same family (P18b)"
+conditions:
+  waf-a-mole: "adaptive attack with WAF-A-MoLE 0.0.2 (P15b)"
+  as-released: "the engine stops at the first probability below 0.5 (P15b)"
+  parse-aware: "a mutation that does not parse gets probability 1 (P15b, post hoc)"
+  cv-requests: "5-fold cross-validation over the requests of CSIC 2010 (P16cf)"
+  cv-request-disjoint: "5-fold cross-validation with equal payload and context vector in one fold, each distinct input counted once (P16cf; files: input-disjoint)"
+  threshold-validation: "threshold from Youden's J on the validation part of the fold (P16cf)"
+  threshold-half: "threshold 0.5 (P16cf)"
+  payload-unseen: "inputs whose payload is in neither the training nor the validation part of the fold; validation threshold (P16cf)"
+  payload-seen: "the other inputs; validation threshold (P16cf)"
+  known-families: "held-out rows of the families that the checkpoint was trained on (P17)"
+  unseen-tokens: "Union-based rows of the window whose token sequence was not labelled in an earlier window (P17)"
+  diagnostic-statistics-only: "updates at learning rate 0, so that only the Batch Normalisation statistics move (P17, post hoc)"
+  diagnostic-weights-only: "updates with fixed Batch Normalisation statistics (P17, post hoc)"
+  pooled-space: "output of the pooler on the Holdout test rows (P18b)"
+condition_patterns:      # regular expressions
+  - 'trigger-(fast_path|(uncertain|ood|marker)(-and-(uncertain|ood|marker))*|full)'
+  - 'band-\d\d-\d\d'
+  - 'coverage-\d\d'
+  - 'few-shot-\d+'
+  - '(mean-of-windows|W[1-8])'

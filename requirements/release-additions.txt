@@ -1,0 +1,6 @@
+# Packages this release needs in addition to research-lock-cu128.txt, which records the environment of the reported
+# runs and is kept unchanged. skops stores the classical checkpoints written by this release (the reported runs used
+# joblib); prettytable and wcwidth are its dependencies. Versions as resolved together with the lock.
+skops==0.16.0
+prettytable==3.19.0
+wcwidth==0.9.6

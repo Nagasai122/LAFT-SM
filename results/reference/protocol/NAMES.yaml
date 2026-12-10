@@ -1,0 +1,105 @@
+cells:                       # id: display name
+  mean: "Mean"
+  mean_m: "Mean+M"
+  mean_aug: "Mean+Aug"
+  mean_m_aug: "Mean+M+Aug"
+  attn: "Attn"
+  attn_m: "Attn+M"
+  attn_aug: "Attn+Aug"
+  attn_m_aug: "LAFT-SM (Attn+M+Aug)"
+  attn_m_augobf: "Attn+M+Aug(obf)"
+  attn_m_augpre: "Attn+M+Aug(prefix)"
+  attn_augobf: "Attn+Aug(obf)"
+  attn_augpre: "Attn+Aug(prefix)"
+  attn_m5_aug: "Attn+M5+Aug"
+  # leave-one-marker-out cells of P08 (DECISION-19): attn_m_aug with one marker inactive in training and test
+  attn_m_aug_loo_mixed_case_keyword: "Attn+M+Aug w/o mixed_case_keyword"
+  attn_m_aug_loo_comment_present: "Attn+M+Aug w/o comment_present"
+  attn_m_aug_loo_quote_break: "Attn+M+Aug w/o quote_break"
+  attn_m_aug_loo_tautology_pattern: "Attn+M+Aug w/o tautology_pattern"
+  attn_m_aug_loo_stacked_query: "Attn+M+Aug w/o stacked_query"
+  attn_m_aug_loo_time_fn: "Attn+M+Aug w/o time_fn"
+  attn_m_aug_loo_error_fn: "Attn+M+Aug w/o error_fn"
+  attn_m_aug_loo_hex_encoded: "Attn+M+Aug w/o hex_encoded"
+  attn_m_ruledisjoint: "Attn+M(rule-disjoint)"
+  attn_m_ruledisjoint_aug: "Attn+M(rule-disjoint)+Aug"
+  mean_mix_x: "Mean+Mix(x)"
+  mean_mix_s: "Mean+Mix(s)"
+  attn_mix_xd: "Attn+Mix(x,d)"
+  attn_mix_x: "Attn+Mix(x)"
+  attn_mix_s: "Attn+Mix(s)"
+  # add _aug to any Mixup id for its augmented variant: "<display>+Aug"
+  markers_lr: "Markers-LR"
+  markers_mlp: "Markers-MLP"
+  markers_gbt: "Markers-GBT"
+  tfidf_lr: "TFIDF-LR"
+  tfidf_svm: "TFIDF-SVM"
+  tfidf_lr_m: "TFIDF-LR+M"
+  # P09 and P10 (DECISION-21): add _aug to a marker-only or TF-IDF id for the model fitted on augmented training rows: "<display>+Aug"
+  libinjection: "libinjection"
+  crs_pl1: "OWASP CRS (PL1)"   # through crs_pl4
+  codebert: "CodeBERT"
+  minilm: "MiniLM"
+  codebert_aug: "CodeBERT+Aug"   # P11 (DECISION-20): fine-tuned on the augmented training rows of the seed
+  minilm_aug: "MiniLM+Aug"
+  labelling_rules: "Labelling rules (reference; circular by construction)"
+legacy_map:                  # old name -> id; for comparison columns only
+  config_a: mean
+  config_b: attn
+  config_c: attn_m_aug
+  B0: attn
+  B-aug: attn_aug
+  C-noaug: attn_m
+  C: attn_m_aug
+  S6: attn_m6_aug_legacy
+  OM: legacy_om
+  M1: mean_mix_x
+  M2: mean_mix_s
+  C1: attn_mix_xd
+  C1p: attn_mix_x
+  C2: attn_mix_s
+families:
+  union: "Union-based"
+  time: "Time-based"
+  error: "Error-based"
+  tautology: "Tautology"
+  blind: "Blind-conditional"
+  residual: "Residual (rule-unmatched, corrected labelling)"   # GATE 1 ruling B13 (deviation D-17)
+  obfuscated_orig: "Obfuscated (original labelling)"          # GATE 1 ruling B13 (deviation D-17)
+  piggy: "Piggy-backed"
+attacks:
+  A1: "Case mutation"
+  A2: "Block-comment injection"
+  A3: "URL encoding"
+  A4: "Line-comment splitting"
+  A5: "Full-width substitution"
+  A6: "Whitespace inflation"
+  A7: "Benign-prefix dilution"
+  A8: "SQL synonym substitution"
+  A9: "Marker evasion"
+extensions:
+  escalation_gate: "Escalation gate"
+  domain_gate: "Domain gate"
+  cf_lr: "CF-LR"
+  cf_mlp: "CF-MLP"
+  cf_frozen: "CF-Frozen"
+  cf_tuned: "CF-Tuned"
+  cf_fallback: "CF-Fallback"
+continual:
+  static: "Static"
+  finetune: "Fine-tune"
+  replay: "Replay"
+  replay_mix: "Replay+Mix"
+  drift_replay: "Drift-Replay"
+  drift_replay_mix: "Drift-Replay+Mix"
+protocols: [LOAO, Holdout, OOT, Superviz25-SQL, CSIC-2010]
+# GATE 2 ruling B8: values of the `protocol` field of prediction files and meta.json, and of the labelling field
+protocol_file_values: {loao: "LOAO", holdout: "Holdout", obfuscation-holdout: "Obfuscation hold-out", nested: "Nested selection"}
+labellings: {corrected: "primary labelling", original: "original labelling"}
+metrics: [DR, FPR, FNR, AUC-ROC, AUC-PR, ECE, "DR@1%FPR"]
+datasets:
+  superviz: "Superviz25-SQL"
+  csic: "CSIC 2010"
+  spider: "Spider"
+subsets:
+  input_disjoint: "Input-disjoint (held-out malicious rows whose pooled-input class contains no malicious training row of the fold)"

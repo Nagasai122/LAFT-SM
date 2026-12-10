@@ -1,0 +1,13 @@
+line-length = 120
+target-version = "py312"
+# Frozen files whose md5 values are recorded in the run metadata; they are kept byte for byte.
+extend-exclude = ["src/laftsm/labelling/corrected_labeller.py", "src/laftsm/data/oot_items.py"]
+
+[lint]
+select = ["E", "F", "W"]
+# E501: long numerical expressions; E701, E731, E741: compact one-line forms of the numerical code
+ignore = ["E501", "E701", "E731", "E741"]
+
+[lint.per-file-ignores]
+# `== True` on a column that can hold missing values is the comparison of the archived analysis; truthiness differs
+"src/laftsm/experiments/loao_factorial.py" = ["E712"]

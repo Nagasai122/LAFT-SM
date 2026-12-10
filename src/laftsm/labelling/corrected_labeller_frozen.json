@@ -1,0 +1,7 @@
+{
+ "path": "rerun_v3/labelling/corrected_labeller.py",
+ "md5": "5db8aec5d8b2420c182ba6c21ba0bd17",
+ "frozen_at_utc": "2026-12-04T13:25:07.011714Z",
+ "changes_csv_md5": "4ef394cd8628e16ef863b5af473fa4e3",
+ "built_from": "DEV rows of the P02 sample only (annotation_key/dev_rows_for_p03.csv)"
+}

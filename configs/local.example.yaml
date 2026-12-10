@@ -1,0 +1,8 @@
+# Runtime settings: copy to configs/local.yaml (not tracked) or name the copy in LAFTSM_LOCAL_CONFIG.
+# These settings choose locations; they never change a scientific result. Relative paths are
+# resolved against the repository root. LAFTSM_OUTPUT_ROOT, if set, overrides paths.output_root.
+
+paths:
+  raw_data: data/raw                     # third-party datasets (see data/README.md)
+  output_root: outputs                   # every generated artefact
+  reference_results: results/reference   # archived reference results, read only

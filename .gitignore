@@ -1,0 +1,35 @@
+# Python, tools and editors
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+.env
+
+# Third-party raw data: acquired locally, never committed (data/README.md)
+/data/raw/
+
+# Generated outputs: the default output root (configs/local.example.yaml)
+/outputs/
+
+# Model files
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.joblib
+*.skops
+*.bin
+
+# Local runtime settings
+/configs/local.yaml

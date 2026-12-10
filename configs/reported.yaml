@@ -1,0 +1,155 @@
+# Scientific configuration of the reported LAFT-SM experiments.
+# Every value reproduces the implementation that produced the reported results; laftsm.config validates this
+# file and derives the training configuration from it. Copy the file to define an alternative setup.
+
+split:                        # stratified train/validation/test split of the merged corpus
+  seed: 42
+  val_size: 0.15
+  test_size: 0.15
+
+seeds:                       # training seeds
+  core: [42, 123, 456]
+  extra: [789, 1011]
+
+families:
+  original_labelling: [Union-Based, Time-Based, Error-Based, Tautology, Blind-Conditional, Obfuscated]   # LOAO folds of the original labels
+
+model:
+  fasttext:
+    dim: 100
+    window: 5
+    min_count: 1
+    epochs: 10
+    sg: 1
+    workers: 1
+  max_seq_len: 100
+  mlp:
+    hidden_1: 128
+    hidden_2: 64
+    dropout: 0.3
+
+training:
+  lr: 0.001
+  weight_decay: 0.0001
+  batch_size: 256
+  max_epochs: 100
+  patience: 10
+  lr_patience: 5
+  grad_clip: 1.0
+  use_amp: true
+  gpu_oom_min_batch: 32
+  mixup:
+    alpha: 0.4
+    ratio: 0.5
+  augmentation:               # fraction of training rows that gain an augmented copy
+    obfuscation_fraction: 0.3
+    prefix_fraction: 0.3
+
+cells:                       # pooling, markers, obfuscation and prefix augmentation, Mixup [pairing, detach]
+  mean: {pooling: mean, markers: false, aug_obfuscation: false, aug_prefix: false, mixup: null}
+  mean_m: {pooling: mean, markers: true, aug_obfuscation: false, aug_prefix: false, mixup: null}
+  mean_aug: {pooling: mean, markers: false, aug_obfuscation: true, aug_prefix: true, mixup: null}
+  mean_m_aug: {pooling: mean, markers: true, aug_obfuscation: true, aug_prefix: true, mixup: null}
+  attn: {pooling: attention, markers: false, aug_obfuscation: false, aug_prefix: false, mixup: null}
+  attn_m: {pooling: attention, markers: true, aug_obfuscation: false, aug_prefix: false, mixup: null}
+  attn_aug: {pooling: attention, markers: false, aug_obfuscation: true, aug_prefix: true, mixup: null}
+  attn_m_aug: {pooling: attention, markers: true, aug_obfuscation: true, aug_prefix: true, mixup: null}
+  attn_m_augobf: {pooling: attention, markers: true, aug_obfuscation: true, aug_prefix: false, mixup: null}
+  attn_m_augpre: {pooling: attention, markers: true, aug_obfuscation: false, aug_prefix: true, mixup: null}
+  attn_augobf: {pooling: attention, markers: false, aug_obfuscation: true, aug_prefix: false, mixup: null}
+  attn_augpre: {pooling: attention, markers: false, aug_obfuscation: false, aug_prefix: true, mixup: null}
+  mean_mix_x: {pooling: mean, markers: false, aug_obfuscation: false, aug_prefix: false, mixup: [random, true]}
+  mean_mix_s: {pooling: mean, markers: false, aug_obfuscation: false, aug_prefix: false, mixup: [same_class, true]}
+  attn_mix_xd: {pooling: attention, markers: false, aug_obfuscation: false, aug_prefix: false, mixup: [random, true]}
+  attn_mix_x: {pooling: attention, markers: false, aug_obfuscation: false, aug_prefix: false, mixup: [random, false]}
+  attn_mix_s: {pooling: attention, markers: false, aug_obfuscation: false, aug_prefix: false, mixup: [same_class, false]}
+  mean_mix_x_aug: {pooling: mean, markers: false, aug_obfuscation: true, aug_prefix: true, mixup: [random, true]}
+  mean_mix_s_aug: {pooling: mean, markers: false, aug_obfuscation: true, aug_prefix: true, mixup: [same_class, true]}
+  attn_mix_xd_aug: {pooling: attention, markers: false, aug_obfuscation: true, aug_prefix: true, mixup: [random, true]}
+  attn_mix_x_aug: {pooling: attention, markers: false, aug_obfuscation: true, aug_prefix: true, mixup: [random, false]}
+  attn_mix_s_aug: {pooling: attention, markers: false, aug_obfuscation: true, aug_prefix: true, mixup: [same_class, false]}
+
+markers:
+  all: [mixed_case_keyword, comment_present, quote_break, tautology_pattern, stacked_query, time_fn, error_fn, hex_encoded]
+  m5: [comment_present, quote_break, tautology_pattern, stacked_query, hex_encoded]             # the five structural markers that fire on the corpus
+
+cell_sets:
+  primary: [attn, attn_m, attn_aug, attn_m_aug]
+  factorial: [mean, mean_m, mean_aug, mean_m_aug, attn, attn_m, attn_aug, attn_m_aug, attn_m_augobf, attn_m_augpre, attn_augobf, attn_augpre, mean_mix_x, mean_mix_s, attn_mix_xd, attn_mix_x, attn_mix_s, mean_mix_x_aug, mean_mix_s_aug, attn_mix_xd_aug, attn_mix_x_aug, attn_mix_s_aug]
+  nested_selection_candidates: [mean, attn, attn_m_aug, attn_mix_s, attn_mix_xd, attn_mix_x, mean_mix_s, mean_mix_x]
+
+experiments:                 # reported run invocations (from the COMMAND lines of the archived logs)
+  loao_factorial.run:
+    - ["--units", "holdout,Union-Based,Time-Based,Error-Based,Tautology,Blind-Conditional,Residual", "--stage", "P06", "--labelling", "corrected", "--cells", "p06", "--seeds", "core", "--device", "cuda"]
+    - ["--units", "holdout,Union-Based,Time-Based,Error-Based,Tautology,Blind-Conditional,Residual", "--stage", "P06", "--labelling", "corrected", "--cells", "primary", "--seeds", "extra", "--device", "cuda"]
+    - ["--units", "Union-Based,Time-Based,Error-Based,Tautology,Blind-Conditional,Obfuscated", "--stage", "P06", "--labelling", "original", "--cells", "primary", "--seeds", "core", "--device", "cuda"]
+    - ["--units", "obfuscation", "--stage", "P06b", "--labelling", "corrected", "--cells", "primary", "--seeds", "core", "--device", "cuda"]
+  nested_selection.run:
+    - ["--outer", "Union-Based,Time-Based,Error-Based,Tautology,Blind-Conditional", "--device", "cuda"]
+  rule_disjoint.run:
+    - ["--units", "Union-Based,Time-Based,Error-Based,Tautology,Blind-Conditional,Residual", "--device", "cuda"]
+  marker_ablation.run:
+    - ["--units", "Union-Based,Time-Based,Error-Based,Tautology,Blind-Conditional,Residual", "--device", "cuda"]
+  capacity_sensitivity.run:
+    - ["--units", "Union-Based,Time-Based,Error-Based,Tautology,Blind-Conditional,Residual"]
+  baselines.run_classical:
+    - ["P09"]
+    - ["P10"]
+  baselines.run_crs:
+    - []
+  transformers.run:
+    - ["--units", "holdout,Union-Based,Time-Based,Error-Based,Tautology,Blind-Conditional,Residual", "--cells", "minilm,minilm_aug,codebert,codebert_aug", "--device", "cuda"]
+  superviz_transfer.prepare_data:
+    - []
+  superviz_transfer.run_techniques:
+    - ["--folds", "boolean,error,stacked,time,union", "b", "--kind", "codebert", "--device", "cuda"]
+    - ["--folds", "commentbeforeparentheses,equaltolike,lowercase,multiplespaces,randomcase,sleep2getlock,space2comment,space2mysqlblank", "c", "--kind", "codebert", "--device", "cuda"]
+    - ["--folds", "boolean,error,stacked,time,union", "b", "--kind", "classical", "--device", "cpu"]
+    - ["--folds", "commentbeforeparentheses,equaltolike,lowercase,multiplespaces,randomcase,sleep2getlock,space2comment,space2mysqlblank", "c", "--kind", "classical", "--device", "cpu"]
+    - ["--folds", "boolean,error,stacked,time,union", "b", "--kind", "laft", "--device", "cuda"]
+    - ["--folds", "commentbeforeparentheses,equaltolike,lowercase,multiplespaces,randomcase,sleep2getlock,space2comment,space2mysqlblank", "c", "--kind", "laft", "--device", "cuda"]
+  superviz_transfer.run_transfer:
+    - ["--cells", "tfidf_svm,attn,attn_aug,attn_m,attn_m_aug", "--device", "cpu"]
+    - ["--cells", "codebert,minilm", "--device", "cuda"]
+  out_of_taxonomy.run:
+    - ["--stages", "P06,P09,P10", "--device", "cuda"]
+    - ["--stages", "P11", "--device", "cuda"]
+  escalation_gate.run:
+    - ["--device", "cpu"]
+  domain_shift.run:
+    - ["--device", "cpu"]
+  domain_shift.gate_scores:       # takes no arguments (the archived tool had none)
+    - []
+  context_fusion.run:
+    - ["--seed", "123", "--cell", "attn", "--scheme", "rows"]
+    - ["--seed", "123", "--cell", "attn", "--scheme", "input-disjoint"]
+    - ["--seed", "123", "--cell", "attn_m_aug", "--scheme", "rows"]
+    - ["--seed", "123", "--cell", "attn_m_aug", "--scheme", "input-disjoint"]
+    - ["--seed", "42", "--cell", "attn", "--scheme", "rows"]
+    - ["--seed", "42", "--cell", "attn", "--scheme", "input-disjoint"]
+    - ["--seed", "42", "--cell", "attn_m_aug", "--scheme", "rows"]
+    - ["--seed", "42", "--cell", "attn_m_aug", "--scheme", "input-disjoint"]
+    - ["--seed", "456", "--cell", "attn", "--scheme", "rows"]
+    - ["--seed", "456", "--cell", "attn", "--scheme", "input-disjoint"]
+    - ["--seed", "456", "--cell", "attn_m_aug", "--scheme", "rows"]
+    - ["--seed", "456", "--cell", "attn_m_aug", "--scheme", "input-disjoint"]
+  continual.diagnostics:
+    - ["--variant", "as_coded", "--seed", "123"]
+    - ["--variant", "as_coded", "--seed", "42"]
+    - ["--variant", "as_coded", "--seed", "456"]
+    - ["--variant", "bn_frozen", "--seed", "123"]
+    - ["--variant", "bn_frozen", "--seed", "42"]
+    - ["--variant", "bn_frozen", "--seed", "456"]
+    - ["--variant", "lr0", "--seed", "123"]
+    - ["--variant", "lr0", "--seed", "42"]
+    - ["--variant", "lr0", "--seed", "456"]
+  continual.run:
+    - ["--seed", "123"]
+    - ["--seed", "42"]
+    - ["--seed", "456"]
+  geometry.run:
+    - ["--device", "cpu"]
+  geometry.run_holdout:
+    - []
+  efficiency.run:
+    - []

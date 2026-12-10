@@ -1,0 +1,60 @@
+{
+ "decides": "all TEST rows",
+ "scopes": {
+  "all TEST rows": {
+   "n": 150,
+   "kappa_original": 0.6409574468085106,
+   "kappa_corrected": 0.898287845397525,
+   "recall_original_per_loao_family": {
+    "Union-Based": 1.0,
+    "Time-Based": 0.6097560975609756,
+    "Error-Based": 0.6097560975609756,
+    "Tautology": 0.78125,
+    "Blind-Conditional": 0.625,
+    "Obfuscated": 0.0
+   },
+   "first_branch_satisfied": false,
+   "primary": "corrected"
+  },
+  "without B04 rows": {
+   "n": 125,
+   "kappa_original": 0.6447772657450076,
+   "kappa_corrected": 0.8981670061099797,
+   "recall_original_per_loao_family": {
+    "Union-Based": 1.0,
+    "Time-Based": 0.6285714285714286,
+    "Error-Based": 0.6470588235294118,
+    "Tautology": 0.7857142857142857,
+    "Blind-Conditional": 0.625,
+    "Obfuscated": 0.0
+   },
+   "first_branch_satisfied": false,
+   "primary": "corrected"
+  },
+  "model-model rows": {
+   "n": 107,
+   "kappa_original": 0.6632749396832057,
+   "kappa_corrected": 0.9166202827563175,
+   "recall_original_per_loao_family": {
+    "Union-Based": 1.0,
+    "Time-Based": 0.6428571428571429,
+    "Error-Based": 0.625,
+    "Tautology": 0.8095238095238095,
+    "Blind-Conditional": 0.7142857142857143,
+    "Obfuscated": null
+   },
+   "first_branch_satisfied": false,
+   "primary": "corrected"
+  }
+ },
+ "primary_labeller": "corrected",
+ "primary_differs_without_B04": false,
+ "frozen": {
+  "path": "rerun_v3/labelling/corrected_labeller.py",
+  "md5": "5db8aec5d8b2420c182ba6c21ba0bd17",
+  "frozen_at_utc": "2026-12-04T13:25:07.011714Z",
+  "changes_csv_md5": "4ef394cd8628e16ef863b5af473fa4e3",
+  "built_from": "DEV rows of the P02 sample only (annotation_key/dev_rows_for_p03.csv)"
+ },
+ "decided_at_utc": "2026-12-04T13:26:31.707152Z"
+}
