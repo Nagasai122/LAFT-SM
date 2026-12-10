@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "laftsm"
-version = "1.0.0"
+version = "1.1.0"
 description = "Lightweight Attentive FastText with Structural Markers: SQL-injection detection experiments"
 requires-python = ">=3.12,<3.13"
 license = "MIT"

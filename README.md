@@ -145,6 +145,7 @@ it.
 | `src/laftsm/compat/` | loader for the archived classical checkpoints of the reported runs; for those trusted files only (its md5 and allow-list checks do not make an untrusted pickle safe) |
 | `configs/` | reported and local configuration |
 | `results/reference/` | reported ledger, recorded inputs and the historical protocol documents of the study, kept verbatim (`results/reference/README.md`, `MANIFEST.md5`) |
+| `results/tables/` | 22 summary tables of the reported runs, copied unchanged from the analysis outputs (`results/README.md`) |
 | `tests/` | unit and integration tests |
 
 ## Citation and licence

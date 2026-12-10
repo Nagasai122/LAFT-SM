@@ -1,0 +1,21 @@
+outer,statistic,selected,tie,value_of_selected,value_of_attn_m_aug,selected_is_attn_m_aug,outer_dr_selected_seed42,outer_dr_attn_m_aug_seed42,outer_dr_selected_core_mean,outer_dr_attn_m_aug_core_mean
+Blind-Conditional,primary: mean DR over technique inner folds,attn_m_aug,False,0.9890972734830097,0.9890972734830097,True,1.0,1.0,1.0,1.0
+Blind-Conditional,mean DR over all inner folds,attn_m_aug,False,0.9459266482178459,0.9459266482178459,True,1.0,1.0,1.0,1.0
+Blind-Conditional,average rank,attn_m_aug,False,1.6,1.6,True,1.0,1.0,1.0,1.0
+Blind-Conditional,worst case,attn_m_aug,False,0.7732441471571906,0.7732441471571906,True,1.0,1.0,1.0,1.0
+Error-Based,primary: mean DR over technique inner folds,attn_m_aug,False,0.9848342371691579,0.9848342371691579,True,1.0,1.0,0.9987468671679198,0.9987468671679198
+Error-Based,mean DR over all inner folds,attn_m_aug,False,0.9433188947520487,0.9433188947520487,True,1.0,1.0,0.9987468671679198,0.9987468671679198
+Error-Based,average rank,mean_mix_x,False,3.5,3.8,False,0.9774436090225564,1.0,0.9786967418546366,0.9987468671679198
+Error-Based,worst case,attn_m_aug,False,0.777257525083612,0.777257525083612,True,1.0,1.0,0.9987468671679198,0.9987468671679198
+Tautology,primary: mean DR over technique inner folds,attn_m_aug,False,0.9869659638496269,0.9869659638496269,True,1.0,1.0,1.0,1.0
+Tautology,mean DR over all inner folds,attn_m_aug,False,0.9636195938221764,0.9636195938221764,True,1.0,1.0,1.0,1.0
+Tautology,average rank,attn_m_aug,False,1.9,1.9,True,1.0,1.0,1.0,1.0
+Tautology,worst case,attn_m_aug,False,0.8702341137123746,0.8702341137123746,True,1.0,1.0,1.0,1.0
+Time-Based,primary: mean DR over technique inner folds,attn_m_aug,False,0.992136121689297,0.992136121689297,True,0.9572649572649572,0.9572649572649572,0.9538461538461539,0.9538461538461539
+Time-Based,mean DR over all inner folds,attn_m_aug,False,0.9756486966825412,0.9756486966825412,True,0.9572649572649572,0.9572649572649572,0.9538461538461539,0.9538461538461539
+Time-Based,average rank,attn_m_aug,False,1.3,1.3,True,0.9572649572649572,0.9572649572649572,0.9538461538461539,0.9538461538461539
+Time-Based,worst case,attn_m_aug,False,0.9096989966555183,0.9096989966555183,True,0.9572649572649572,0.9572649572649572,0.9538461538461539,0.9538461538461539
+Union-Based,primary: mean DR over technique inner folds,attn_m_aug,False,0.9910687254011504,0.9910687254011504,True,1.0,1.0,1.0,1.0
+Union-Based,mean DR over all inner folds,attn_m_aug,False,0.9669018030633953,0.9669018030633953,True,1.0,1.0,1.0,1.0
+Union-Based,average rank,attn_m_aug,False,1.8,1.8,True,1.0,1.0,1.0,1.0
+Union-Based,worst case,attn_m_aug,False,0.8702341137123746,0.8702341137123746,True,1.0,1.0,1.0,1.0
