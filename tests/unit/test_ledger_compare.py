@@ -71,3 +71,18 @@ def test_the_reference_ledger_has_unique_keys():
     assert files
     for f in files:
         assert not pd.read_csv(f)["key"].duplicated().any(), f.name
+
+
+def test_row_order_and_the_provenance_hash_do_not_count_but_a_value_does(tmp_path):
+    """P16 lists its rows, and hashes its prediction files, in the order of the platform's path sorting."""
+    def write(folder, rows):
+        folder.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame(rows, columns=["key", "value", "k", "n", "sd_across_seeds", "prediction_files_md5"]).to_csv(
+            folder / "ledger_P16.csv", index=False)
+    write(tmp_path / "old", [r + ("windows",) for r in REPORTED])
+    write(tmp_path / "new", [r + ("linux",) for r in reversed(REPORTED)])
+    c = compare.compare_stage("P16", tmp_path / "new", tmp_path / "old")
+    assert c.equal_keys == 2 and not c.counts_as_difference
+    write(tmp_path / "new", [REPORTED[1] + ("linux",), ("a", 0.5000001, 1, 2, None, "windows")])
+    c = compare.compare_stage("P16", tmp_path / "new", tmp_path / "old")
+    assert c.differing_keys == ("a",) and c.counts_as_difference

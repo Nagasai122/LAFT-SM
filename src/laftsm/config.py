@@ -12,11 +12,7 @@ from laftsm import runtime
 CONFIG_ENV_VAR = "LAFTSM_CONFIG"
 
 
-def _repository_root() -> Path:
-    return Path(__file__).resolve().parents[2]
-
-
-REPORTED_CONFIG = _repository_root() / "configs" / "reported.yaml"
+REPORTED_CONFIG = runtime.REPOSITORY_ROOT / "configs" / "reported.yaml"
 
 # Expected structure of the scientific configuration: section -> key -> type (a dict means a nested section).
 # Unknown and missing keys are errors, so that a misspelt setting cannot fall back silently to a default.

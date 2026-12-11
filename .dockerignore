@@ -1,0 +1,14 @@
+# Build context: only what the image needs. Raw data, outputs, models, caches and the history stay out.
+*
+!pyproject.toml
+!README.md
+!LICENSE
+!src/
+!configs/reported.yaml
+!configs/local.example.yaml
+!results/reference/
+!data/README.md
+!data/processed/
+!requirements/
+**/__pycache__
+**/*.py[cod]

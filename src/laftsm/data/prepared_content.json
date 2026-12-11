@@ -1,0 +1,113 @@
+{
+ "description": "Platform-independent SHA-256 digests (laftsm.utils.content_digest) of the prepared artefacts listed in results/reference/prepared.md5, computed from artefacts whose bytes have those md5 values",
+ "files": {
+  "data/Modified_SQL_Merged.csv": {
+   "md5": "7a59b175a7e03abda78ee1348d3d090a",
+   "content": "aa84aa1f9a403aa2523fa613b56b4ecc80db229accb54497525c8399fc553463"
+  },
+  "data/corpus_index.parquet": {
+   "md5": "7417e4705338436ba92b3784b7c3b8e7",
+   "content": "391e47da74a876212d27c199332fca408c989a874ae9ff261f31bc6d209709d3"
+  },
+  "data/eval_mask.parquet": {
+   "md5": "72d6046a6936870cac2ef0c1f931c0f4",
+   "content": "5833ebe8b85d943dc7dd5c36a8b49b494df8b7292afea262b56cab9b73fe994d"
+  },
+  "data/labelling_corrected/corpus_index.parquet": {
+   "md5": "05ffab4e2fa65dd9973f0c2eb55070db",
+   "content": "227c8b45732d1992f12682169baddabd5989e5c8e9ab6483ce45c651661542b3"
+  },
+  "data/labelling_corrected/eval_mask.parquet": {
+   "md5": "0d2a148dae1d3892a5b6eeec0d353a5b",
+   "content": "e1eb1703eb71f0df8dc7d8953db08ef8b5beebdfc960517c6f8a75ca84bd1c84"
+  },
+  "data/family_both_labellings.parquet": {
+   "md5": "92e8f3cd1bd2aa2dc5bdd93ba05a09d3",
+   "content": "9b09a4228019003e15f8e630cf5d0527247d9e2aba3604a4ce1df91292edc246"
+  },
+  "stages/P03/tables/p01_corrected/T1a_count_chain.csv": {
+   "md5": "daa2d81e8229f47dd483b23b3838916a",
+   "content": "21d93257bbc572320ea3b0e592b31583fdac822725aca74fc2e17e59ecbba3d1"
+  },
+  "stages/P03/tables/p01_corrected/T1b_rows_by_split_label_source_family.csv": {
+   "md5": "1ba2f8155e09e1c14b4a078b8fa05f31",
+   "content": "cbebec5f6885d9418d8bf55aa4622b10e8b4e77ea78016578b231052257ea488"
+  },
+  "stages/P03/tables/p01_corrected/T2a_exact_duplicates_by_label_and_source.csv": {
+   "md5": "711c4350e9e500682791a874f8b6e31b",
+   "content": "5c7c4169686f8a9a4a24b87ac387639202a259e2d2144b4fe9dc31409340ae67"
+  },
+  "stages/P03/tables/p01_corrected/T2b_conflicting_label_duplicates.csv": {
+   "md5": "125052728d2ac2b3f4d2126e65b5a4d6",
+   "content": "87261c72fb4a1a7b3a19fc63f40246ed8bab6f0f64afd4a33cac9cd0416c34f9"
+  },
+  "stages/P03/tables/p01_corrected/T2c_eval_mask_by_protocol_fold_label.csv": {
+   "md5": "e8f69b5edef989f531936ad5855b8e52",
+   "content": "94e99b71a1868d72629cf30dd88849bfcb9d64ce57bd75af761158a9de990d81"
+  },
+  "stages/P03/tables/p01_corrected/T2d_eval_mask_holdout_by_family_source.csv": {
+   "md5": "08cc3c5dd65e0caaa8cd3543828c01ef",
+   "content": "41a4b42d9ed342d04aef54f70c79a6462921fee0f60db25fd0ef6f16fbebbd19"
+  },
+  "stages/P03/tables/p01_corrected/T2g_model_inputs_with_both_labels.csv": {
+   "md5": "a68df5dd2a90c4e2fa06723513c702f1",
+   "content": "e36b08c2073b6888629a96e631cc4b8f3de749e3e5260b289d12eeb6b0dcf634"
+  },
+  "stages/P03/tables/p01_corrected/T2i_token_identity_across_families.csv": {
+   "md5": "6f315c19506a6aec9b0c60c6df288638",
+   "content": "127b3421d969c3cf0b33f1e657216accf0139587cb5efbe42171ae421c195c29"
+  },
+  "stages/P03/tables/p01_corrected/T2j_largest_cross_family_token_sequence.csv": {
+   "md5": "7bcb69525d4e5ab7466503beedef8de9",
+   "content": "db58bc23c44a4e02acefdf11e5a7b2d036e4db60b215e6638229be47f395f921"
+  },
+  "stages/P03/tables/p01_corrected/T2k_masks_and_label_contradictions.csv": {
+   "md5": "6c8a9b059c5b63437636512d436ee9d8",
+   "content": "204c7c582fa1b56f16bee282b8834645bac0ffab5ef2294c8a0256491756f850"
+  },
+  "stages/P03/tables/p01_corrected/T2l_loao_input_disjoint_subset.csv": {
+   "md5": "6a98a109722dc5d7704e9f1ddef5d24b",
+   "content": "ee337370c93c6cac40cb6e272a5f5c9aed74d4313859bf2a40c810b663211309"
+  },
+  "stages/P03/tables/p01_corrected/T2m_mixed_class_inputs_by_fold.csv": {
+   "md5": "ad7715f170553969ae60bee1539bddc1",
+   "content": "ccb08529effd8d638fd9d799b3b7ea8db775c55c2ab9a0b5be528e9e9f2f2be3"
+  },
+  "stages/P03/tables/p01_corrected/T2n_mixed_class_example_pairs.csv": {
+   "md5": "50d54ce482325d6254153b128a0d4f98",
+   "content": "ae9f800225187f648517da210eb3bbc1b68ad7c0b928e343a122d8d354f226d3"
+  },
+  "stages/P03/tables/p01_corrected/T2p_malicious_rows_in_mixed_class_inputs.csv": {
+   "md5": "8fa414f4598dcea2bde06f6738d6963c",
+   "content": "1f1974ac95c5316c836fda5ab4cab4de364040a5fa9b51453cafa66a47a8d355"
+  },
+  "stages/P03/tables/p01_corrected/T2q_flagged_rows_with_identical_marker_vector.csv": {
+   "md5": "ce72d6adf548586d84b3039a248db8c8",
+   "content": "c099df98f67d24d6ef90874c74798a29df35db5b59ade35787ced525801787c0"
+  },
+  "stages/P03/tables/p01_corrected/T6a_overlap_code_level.csv": {
+   "md5": "f9ebc9bcac344d4cb4f5473d262fc58d",
+   "content": "d5fdeda348fbb4ecab6cafc6749a3a0f1464b81d00d98d1823a00cc7ff0bb8dd"
+  },
+  "stages/P03/tables/p01_corrected/T6b_overlap_data_level_train_only.csv": {
+   "md5": "bae4742ce79e7b5b5c571be306b9e050",
+   "content": "5e79d99a2f59a1dcd4149ad97b4e85bdf5892073a8286977cd224a9d34326242"
+  },
+  "stages/P03/tables/p01_corrected/T6c_overlap_map_combined.csv": {
+   "md5": "9246e66b62a2a359c6cc45b27d70c2e6",
+   "content": "5d09106a1ec956dc6aaccd1ee88ec0037271283f7a18cda353067faf66fffd77"
+  },
+  "stages/P03/tables/p01_corrected/T6d_removal_sets_by_held_out_family.csv": {
+   "md5": "50708dff0fd2ebc331e73d9060bdb821",
+   "content": "34c34a3fba2905ab5c280bf0dd59d879c33b1c81a0f660ae6187bddc0c6c14e0"
+  },
+  "stages/P03/tables/p01_corrected/T6e_marker_firing_by_split_family.csv": {
+   "md5": "71f4bfd1d9514122d745fb838c2ab0f3",
+   "content": "0c72a96782ceee4ce05900fc563a56af41c611b6bbc89ecd969a89a9150bc170"
+  },
+  "stages/P03/tables/p01_corrected/T6f_alternatives_used_at_code_level.csv": {
+   "md5": "5bd86277d297afa12c402991e5a09e98",
+   "content": "19e2f347e3790c4824ca45acd8397e424a7b0917976eeeefe822d81493ef533a"
+  }
+ }
+}

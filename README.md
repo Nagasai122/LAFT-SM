@@ -17,9 +17,10 @@ have been verified.
 Python 3.12 is required. The reported models were trained on a CUDA 12.8 GPU. Analysis, inference and the classical
 baselines run on a CPU.
 
-`laftsm` runs from a clone of this repository, installed in editable mode. It reads the scientific configuration
-(`configs/`) and the reference results (`results/reference/`) from the clone; they are not part of the package, so an
-installed wheel alone is not supported, and the commands refuse to run without the clone.
+`laftsm` reads the scientific configuration (`configs/`), the reference results (`results/reference/`) and the
+processed data files (`data/processed/`) from the source tree; they are not part of the package. Every command except
+`laftsm list` and `laftsm --version` needs the source tree: a clone installed in editable mode, or the clone or
+extracted source archive named by `LAFTSM_HOME` for an installed wheel. The commands refuse to run without it.
 
 ```bash
 git clone https://github.com/Nagasai122/LAFT-SM && cd LAFT-SM
@@ -31,12 +32,56 @@ pip install -e ".[test,baselines]"
 pytest
 ```
 
-`requirements/research-lock-cu128.txt` records the environment of the reported runs and is kept as it was.
-`requirements/release-additions.txt` lists what this release needs beyond it: `skops`, which stores the classical
-checkpoints written by this release, and its two dependencies. `pip install -e .` alone installs the package with
-lower-bound dependencies instead. The extra `baselines` adds `libinjection-python`, which is licensed GPLv3+ (see
-`THIRD_PARTY_NOTICES.md`); it is needed only by the libinjection baseline. Without the raw data, 13 tests are
-skipped.
+| File | Environment |
+|---|---|
+| `requirements/research-lock-cu128.txt` | the reported runs (CUDA 12.8 build of PyTorch), kept as it was |
+| `requirements/research-lock-cpu.txt` | the same pins with the CPU build of the same PyTorch release, for machines without a CUDA GPU |
+| `requirements/release-additions.txt` | what this release adds: `skops`, which stores the classical checkpoints written by this release, and its two dependencies |
+| `requirements/linux-constraints.txt` | the Linux packages that PyTorch and `huggingface-hub` install and the locks (written on Windows) leave open; add `-c requirements/linux-constraints.txt` on Linux |
+
+`pip install -e .` alone installs the package with lower-bound dependencies instead. The extra `baselines` adds
+`libinjection-python`, which is licensed GPLv3+ (see `THIRD_PARTY_NOTICES.md`) and is needed only by the libinjection
+baseline; on Linux it is compiled from source and needs a C compiler. Without the raw data, 13 tests are skipped.
+
+### Containers
+
+`Dockerfile` builds two images: `cpu` (CPU lock) and `cuda` (the lock of the reported runs; the NVIDIA Container
+Toolkit is needed to run it). Each holds the package, the configuration, the reference results and the processed data
+files, and runs as a non-root user. Raw data, every generated output and the pretrained-model cache are mounted
+(`compose.yaml`); no data or model is part of an image, and no image is published.
+
+```bash
+mkdir -p data/raw outputs                               # the raw files go in data/raw (see Data)
+export LAFTSM_UID=$(id -u) LAFTSM_GID=$(id -g)          # Linux: outputs then belong to the host user
+docker compose build cpu                                # or cuda
+docker compose run --rm cpu prepare --download --pretrained
+docker compose run --rm cpu analyse labelling
+docker compose run --rm cuda run loao_factorial
+```
+
+| Mount | Content |
+|---|---|
+| `data/raw` (`LAFTSM_RAW`) → `/opt/laftsm/data/raw` | the raw files; written only by `prepare --download` |
+| `outputs` (`LAFTSM_OUTPUTS`) → `/outputs` | prepared data, checkpoints, predictions, tables and run records |
+| volume `hf-cache` → `/cache/huggingface` | CodeBERT and MiniLM at their recorded revisions |
+
+The output folder must exist and be writable by the container user before the first run; a folder that Docker
+creates for a missing path belongs to root, and the commands then fail with a permission error. The images leave out
+`libinjection-python`; `docker compose build --build-arg WITH_LIBINJECTION=1 cpu` adds it. The OWASP CRS baseline
+(`baselines.run_crs`) starts the pinned CRS container itself and runs on the host only: the images contain no Docker
+client and are not given the host's Docker socket. Every other experiment runs in the containers.
+
+### Platforms
+
+| Platform | Status |
+|---|---|
+| Windows 11, x86-64, native | the platform of the reported runs; installation, tests, data preparation, analyses, ledger, inference and the retraining of one unit verified |
+| Linux, x86-64, in the `cpu` and `cuda` images | installation, tests, data preparation, analyses, ledger and inference of archived checkpoints verified; a unit retrained in the `cuda` image differs from the reported one |
+| Linux, native installation | not tested |
+| macOS, ARM processors, GPUs other than the one of the reported runs | not tested |
+
+`REPRODUCIBILITY.md` gives the outcome of each check, the measured sizes, times and memory, and the limits of
+retraining on another platform.
 
 ## Data
 
@@ -57,14 +102,20 @@ obtain each file and the sha256 that `laftsm prepare` checks.
 ### Preparing the data
 
 1. Download `Modified_SQL_Dataset.csv` and `csic_database.csv` from Kaggle (an account is required; links in
-   `data/README.md`) and place them in `data/raw/`. `laftsm prepare` requires both.
+   `data/README.md`) and place them in `data/raw/`. `laftsm prepare` requires `Modified_SQL_Dataset.csv`;
+   `csic_database.csv` is needed only by the CSIC 2010 operations, which `laftsm prepare` names when it is absent.
 2. Run `laftsm prepare --download --pretrained`. `--download` fetches the two Spider files and Superviz25-SQL (about
    1 GB) from their recorded links. `--pretrained` fetches CodeBERT and MiniLM at their recorded revisions into the
    local Hugging Face cache; the models are always loaded at these revisions, whatever the cache's `main` reference
    points to. Both options are needed only by the experiments that use these inputs (`laftsm list`
    shows the needs of each operation).
 3. `laftsm prepare` checks the sha256 of every raw file, builds the merged corpus, the corpus index, the evaluation
-   masks and the corrected labelling, and compares 27 of these artefacts with those of the reported runs.
+   masks and the corrected labelling, and compares 27 of these artefacts with those of the reported runs. Written on
+   another platform, an artefact can differ in bytes and still be equal in content. The comparison admits two such
+   differences and no other: the row terminator of a CSV file (CRLF or LF, outside quoted fields) and the width of
+   an integer column of a parquet file (int32 or int64). Every other byte of a CSV file, and the shape, columns,
+   index, dtypes, values and missing values of a parquet file, must be equal. It reports how many artefacts were
+   compared by content.
 
 ### Running one experiment
 
@@ -84,7 +135,7 @@ not available after a single experiment.
 The complete workflow needs:
 - the four raw files and Superviz25-SQL;
 - the two pretrained models;
-- Docker with the pinned OWASP CRS image;
+- Docker with the pinned OWASP CRS image, so `laftsm all` runs on the host and not in the containers;
 - the extra `baselines`;
 - a CUDA device for the reported configuration.
 

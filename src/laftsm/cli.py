@@ -30,8 +30,9 @@ file in the step's output folders.
   stage without a reported ledger, makes it exit 1. Under an alternative configuration, it reports the
   differences and exits 0.
 
-The interface runs from a repository checkout (installed with ``pip install -e .``): the scientific configuration
-and the reference results are files of the checkout and are not part of the package.
+The scientific configuration and the reference results are files of the source tree and are not part of the
+package. Every command except ``list`` reads them from the checkout of an editable installation
+(``pip install -e .``) or from the tree named by LAFTSM_HOME (a clone or the extracted source archive).
 """
 from __future__ import annotations
 
@@ -100,7 +101,8 @@ def _missing_prerequisites(op: Operation, device: str | None) -> list[str]:
         if kind == "raw" and not (PATHS.raw / what).exists():
             missing.append(f"raw file {PATHS.raw / what} (data/README.md)")
         elif kind == "package" and importlib.util.find_spec(what) is None:
-            missing.append(f"Python package {what} (pip install 'laftsm[baselines]')")
+            missing.append(f"Python package {what} (pip install 'laftsm[baselines]'; in a container image, build it "
+                           f"with --build-arg WITH_LIBINJECTION=1)")
         elif kind == "docker" and shutil.which("docker") is None:
             missing.append(f"Docker with the image {what}")
         elif kind == "model":
@@ -387,9 +389,16 @@ def cmd_prepare(args) -> None:
     states = download.check(superviz=True, download=args.download)
     for name, state in states.items():
         print(f"{PATHS.raw / name}: {state}")
-    required = [n for n in download.FILES if states[n] != "ok"]
+    # prepare needs only the raw files its own steps read; a file read by later operations only (csic_database.csv)
+    # is reported here and checked again by those operations before they start
+    read = {r.removeprefix("raw:") for _, _, reads in registry.PREPARE for r in reads if r.startswith("raw:")}
+    required = [n for n in download.FILES if n in read and states[n] != "ok"]
     if required:
         raise WorkflowError(f"raw files missing or changed: {', '.join(required)} (data/README.md)")
+    for n in download.FILES:
+        if n not in read and states[n] != "ok":
+            users = [op.name for op in registry.operations() if f"raw:{n}" in op.needs]
+            print(f"{n}: {states[n]}; needed only by {', '.join(users)}")
     if args.pretrained:
         for m, state in download.fetch_pretrained().items():
             print(f"{m}: {state}")
@@ -411,17 +420,35 @@ def cmd_prepare(args) -> None:
     _write_record("prepare", components, config.is_reported_configuration(settings), None, registry.PREPARE_WRITES)
 
 
+def _prepared_content() -> dict:
+    """Content digests of the reported prepared artefacts, each bound to its md5 in prepared.md5."""
+    from importlib import resources
+    return json.loads(resources.files("laftsm.data").joinpath("prepared_content.json").read_text("utf-8"))["files"]
+
+
 def _check_prepared() -> None:
-    """Compare the prepared artefacts with the md5 values of the reported runs (results/reference/prepared.md5)."""
+    """Compare the prepared artefacts with the md5 values of the reported runs (results/reference/prepared.md5).
+    An artefact whose bytes differ is equal if its content is: written on another platform, a CSV file has other
+    row terminators and a parquet file another integer width, and nothing else (laftsm.utils.content_digest,
+    data/prepared_content.json, whose entry must carry the md5 of prepared.md5)."""
     from laftsm import config
-    differ = []
+    from laftsm.utils import content_digest
+    content = _prepared_content()
+    differ, by_content = [], 0
     lines = (PATHS.reference / "prepared.md5").read_text(encoding="utf-8").splitlines()
     for line in lines:
         want, rel = line.split(" *", 1)
         f = PATHS.output / rel
-        if not f.exists() or hashlib.md5(f.read_bytes()).hexdigest() != want:
+        if f.exists() and hashlib.md5(f.read_bytes()).hexdigest() == want:
+            continue
+        known = content.get(rel, {})
+        if f.exists() and known.get("md5") == want and content_digest(f) == known["content"]:
+            by_content += 1
+        else:
             differ.append(rel)
-    print(f"prepared artefacts equal to the reported ones: {len(lines) - len(differ)} of {len(lines)}")
+    print(f"prepared artefacts equal to the reported ones: {len(lines) - len(differ)} of {len(lines)}"
+          + (f" ({by_content} equal in content, with the line ends or integer widths of this platform)"
+             if by_content else ""))
     if differ and config.is_reported_configuration():
         raise WorkflowError(f"prepared artefacts differ from the reported ones: {', '.join(differ)}")
 
@@ -576,7 +603,9 @@ def cmd_all(args) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
+    from laftsm import __version__
     ap = argparse.ArgumentParser(prog="laftsm", description=__doc__.split("\n\n")[0])
+    ap.add_argument("--version", action="version", version=f"laftsm {__version__}")
     sub = ap.add_subparsers(dest="command", required=True)
     p = sub.add_parser("list", help="experiments, operations, dependencies and excluded parts")
     p.add_argument("--order", action="store_true", help="also print the order of `laftsm all`")
@@ -599,7 +628,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _checkout_missing() -> list[str]:
-    """Files of the repository checkout that the interface reads and the package does not contain."""
+    """Files of the source tree that the interface reads and the package does not contain."""
     root = runtime.REPOSITORY_ROOT
     return [str(p) for p in (root / "configs" / "reported.yaml", root / "results" / "reference" / "MANIFEST.md5")
             if not p.is_file()]
@@ -607,10 +636,11 @@ def _checkout_missing() -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    missing = _checkout_missing()
+    missing = _checkout_missing() if args.command != "list" else []   # `list` reads only the package
     if missing:
-        print(f"laftsm {args.command}: not run from a repository checkout ({', '.join(missing)} not found). Clone the "
-              f"repository and install it with `pip install -e .`; an installed wheel alone is not supported",
+        print(f"laftsm {args.command}: the source tree was not found ({', '.join(missing)} not found). Install a "
+              f"clone with `pip install -e .`, or set {runtime.HOME_ENV_VAR} to a clone or to the extracted source "
+              f"archive; the package alone does not contain the configuration and the reference results",
               file=sys.stderr)
         return 2
     handler = {"list": cmd_list, "prepare": cmd_prepare, "run": cmd_run, "analyse": cmd_analyse,

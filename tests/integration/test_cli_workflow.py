@@ -14,6 +14,7 @@ from laftsm.experiments import registry
 from laftsm.experiments.registry import ANALYSE, RUN
 
 CHECK_UPSTREAM = cli._check_upstream
+CHECK_PREREQUISITES = cli._missing_prerequisites
 
 
 @pytest.fixture
@@ -244,6 +245,39 @@ def test_no_analysis_calls_a_training_entry_point_or_writes_outside_its_table_fo
                   for n in ast.walk(tree) if isinstance(n, ast.Call)}
         assert not called & TRAINING_ENTRY_POINTS, (op.name, called & TRAINING_ENTRY_POINTS)
         assert all(w.startswith(("stages/", "gates/")) for w in op.writes), (op.name, op.writes)
+
+
+# ── laftsm prepare ────────────────────────────────────────────────────────────────────────────────────────────────
+
+def _prepare_states(monkeypatch, missing):
+    from laftsm.data import download
+    states = {n: "ok" for n in {**download.FILES, **download.SUPERVIZ}}
+    states[missing] = "missing"
+    monkeypatch.setattr(download, "check", lambda superviz=False, download=True, raw=None: dict(states))
+    monkeypatch.setattr(cli, "_check_prepared", lambda: None)
+
+
+def test_prepare_needs_only_the_raw_files_its_steps_read(workspace, monkeypatch, capsys):
+    paths, calls = workspace
+    _prepare_states(monkeypatch, "csic_database.csv")       # read by the CSIC operations only, not by prepare
+    assert cli.main(["prepare"]) == 0
+    out = capsys.readouterr().out
+    assert "csic_database.csv: missing; needed only by" in out and "domain_shift.run" in out
+    assert [(m, f) for m, f, _ in calls][:len(registry.PREPARE)] == [(m, f) for m, f, _ in registry.PREPARE]
+
+
+def test_prepare_refuses_a_missing_raw_file_that_its_steps_read(workspace, monkeypatch, capsys):
+    paths, calls = workspace
+    _prepare_states(monkeypatch, "Modified_SQL_Dataset.csv")
+    assert cli.main(["prepare"]) == 2
+    assert "Modified_SQL_Dataset.csv" in capsys.readouterr().err and calls == []
+
+
+def test_an_operation_that_reads_a_raw_file_refuses_to_start_without_it(workspace, monkeypatch):
+    monkeypatch.setattr(cli, "_missing_prerequisites", CHECK_PREREQUISITES)
+    op = next(op for op in registry.operations(RUN) if "raw:csic_database.csv" in op.needs)
+    paths, calls = workspace
+    assert any("csic_database.csv" in m for m in cli._missing_prerequisites(op, "cpu"))
 
 
 # ── laftsm all ────────────────────────────────────────────────────────────────────────────────────────────────────

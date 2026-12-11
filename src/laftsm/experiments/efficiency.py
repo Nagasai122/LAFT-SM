@@ -164,8 +164,8 @@ usage: p20_latency.py [--smoke] (smoke: 2 x 20 timings after 5 warm-up calls, wr
     pd.DataFrame({"query_id": IDS, "label": rows["label"].values, **outputs}).to_parquet(OUT / "timing_rows_outputs.parquet", index=False)
     after = other_processes()
     try:
-        import subprocess
-        cpu = subprocess.run(["powershell", "-NoProfile", "-Command", "(Get-CimInstance Win32_Processor).Name"], capture_output=True, text=True, timeout=60).stdout.strip()
+        from laftsm.utils import cpu_model   # the processor name on Windows, Linux and macOS
+        cpu = cpu_model()
     except Exception:  # noqa: BLE001
         cpu = "UNKNOWN"
     (OUT / "machine.json").write_text(json.dumps({

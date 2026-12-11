@@ -1,0 +1,13 @@
+# The source distribution is the complete source tree: with LAFTSM_HOME pointing at its extracted folder, an
+# installed wheel reads the configuration, the reference results and the processed data files from it.
+include CITATION.cff LICENSE README.md REPRODUCIBILITY.md THIRD_PARTY_NOTICES.md
+include pyproject.toml pytest.ini ruff.toml .gitattributes .gitignore .dockerignore Dockerfile compose.yaml
+include data/README.md
+graft configs
+exclude configs/local.yaml
+graft data/processed
+graft requirements
+graft results
+graft tests
+graft .github
+global-exclude __pycache__ *.py[cod]

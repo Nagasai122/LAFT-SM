@@ -1,9 +1,10 @@
 """Provenance of outputs across operations: the overrides of an output root, the integrity of recorded files, the
-records of upstream steps, the comparison status of the ledger and the repository checkout. Worker processes are
+records of upstream steps, the comparison status of the ledger and the source tree. Worker processes are
 replaced by a stub that writes one file into the first output folder of the step; nothing is trained."""
 import argparse
 import json
 import os
+from pathlib import Path
 
 import pytest
 
@@ -238,9 +239,27 @@ def test_an_analysis_creates_the_folder_of_a_declared_output_file(ws, monkeypatc
     assert seen == [True]
 
 
-# ── R07: a repository checkout is required ────────────────────────────────────────────────────────────────────────
+# ── R07: the source tree (a checkout, or LAFTSM_HOME) is required by every command except list ─────────────────────
 
-def test_commands_refuse_to_run_outside_a_repository_checkout(monkeypatch, tmp_path, capsys):
-    monkeypatch.setattr(runtime, "REPOSITORY_ROOT", tmp_path)          # as for an installed wheel
-    assert cli.main(["list"]) == 2
-    assert "repository checkout" in capsys.readouterr().err
+def test_list_and_version_run_without_the_source_tree(monkeypatch, tmp_path, capsys):
+    import laftsm
+    monkeypatch.setattr(runtime, "REPOSITORY_ROOT", tmp_path)          # as for an installed wheel without LAFTSM_HOME
+    assert cli.main(["list"]) == 0
+    capsys.readouterr()
+    with pytest.raises(SystemExit) as stop:
+        cli.main(["--version"])
+    assert stop.value.code == 0 and capsys.readouterr().out.strip() == f"laftsm {laftsm.__version__}"
+
+
+@pytest.mark.parametrize("argv", [["prepare"], ["run", "loao_factorial"], ["analyse", "labelling"], ["ledger"], ["all"]])
+def test_commands_that_read_the_source_tree_refuse_to_run_without_it(monkeypatch, tmp_path, capsys, argv):
+    monkeypatch.setattr(runtime, "REPOSITORY_ROOT", tmp_path)
+    assert cli.main(argv) == 2
+    assert runtime.HOME_ENV_VAR in capsys.readouterr().err
+
+
+def test_laftsm_home_names_the_source_tree(monkeypatch, tmp_path):
+    monkeypatch.setenv(runtime.HOME_ENV_VAR, str(tmp_path))
+    assert runtime._repository_root() == tmp_path.resolve()
+    monkeypatch.delenv(runtime.HOME_ENV_VAR)
+    assert runtime._repository_root() == Path(runtime.__file__).resolve().parents[2]   # the editable checkout

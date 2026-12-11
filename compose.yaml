@@ -1,0 +1,36 @@
+# LAFT-SM containers. Before the first run: `mkdir -p data/raw outputs`, and on Linux set LAFTSM_UID and LAFTSM_GID
+# to `id -u` and `id -g` so that files written to the mounted folders belong to the host user.
+#   docker compose build cpu                     (or cuda)
+#   docker compose run --rm cpu list
+#   docker compose run --rm cpu prepare --download --pretrained
+#   docker compose run --rm cuda run loao_factorial
+# Mounts: raw data (data/raw), every generated output (outputs: prepared data, checkpoints, predictions, tables,
+# run records) and the pretrained-model cache (the volume hf-cache). Raw data may be mounted read-only once
+# `prepare --download` has fetched the files it downloads. The OWASP CRS baseline (baselines.run_crs) starts a
+# container of its own and runs on the host only; see README.md.
+
+x-laftsm: &laftsm
+  volumes:
+    - ${LAFTSM_RAW:-./data/raw}:/opt/laftsm/data/raw
+    - ${LAFTSM_OUTPUTS:-./outputs}:/outputs
+    - hf-cache:/cache/huggingface
+
+services:
+  cpu:
+    <<: *laftsm
+    image: laftsm:1.2.0-cpu
+    build:
+      context: .
+      target: cpu
+      args: {UID: "${LAFTSM_UID:-1000}", GID: "${LAFTSM_GID:-1000}"}
+  cuda:
+    <<: *laftsm
+    image: laftsm:1.2.0-cuda
+    build:
+      context: .
+      target: cuda
+      args: {UID: "${LAFTSM_UID:-1000}", GID: "${LAFTSM_GID:-1000}"}
+    gpus: all
+
+volumes:
+  hf-cache:

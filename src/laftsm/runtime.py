@@ -22,7 +22,17 @@ from pathlib import Path
 
 import yaml
 
-REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+HOME_ENV_VAR = "LAFTSM_HOME"
+
+
+def _repository_root() -> Path:
+    """The source tree whose configs/, results/reference/ and data/ the commands read: LAFTSM_HOME if set (a clone or
+    the extracted source archive, for an installed wheel), else the checkout of an editable installation."""
+    raw = os.environ.get(HOME_ENV_VAR, "").strip()
+    return Path(raw).expanduser().resolve() if raw else Path(__file__).resolve().parents[2]
+
+
+REPOSITORY_ROOT = _repository_root()
 LOCAL_CONFIG_ENV_VAR = "LAFTSM_LOCAL_CONFIG"
 OUTPUT_ROOT_ENV_VAR = "LAFTSM_OUTPUT_ROOT"
 
